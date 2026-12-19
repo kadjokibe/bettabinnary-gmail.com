@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bettabinnary@gmail.com</title>
+<style>
+body{background:#0b0e11;color:white;font-family:sans-serif;text-align:center;padding:15px}
+.card{background:#1e2329;padding:15px;border-radius:15px;margin:10px 0}
+button{padding:15px;width:45%;border:none;border-radius:10px;font-size:18px;font-weight:bold;color:white}
+.up{background:green}.down{background:red}
+input{padding:12px;width:80%;border-radius:10px;border:none;text-align:center;font-size:16px}
+</style>
+</head>
+<body>
+<h2>bettabinnary@gmail.com</h2>
+<p>profitable -  Real Money</p>
+<div class="card">
+<h3>Balance: $<span id="bal">10000</span></h3>
+<h1>BTC/USD: $<span id="price">Loading...</span></h1>
+<p id="status">Pick UP or DOWN</p>
+</div>
+<div class="card">
+<p>Amount ($)</p>
+<input id="amount" type="number" value="100">
+<br><br>
+<button class="up" onclick="trade('UP')">UP ▲</button>
+<button class="down" onclick="trade('DOWN')">DOWN ▼</button>
+<p id="timer"></p>
+</div>
+<script>
+let balance=10000;let currentPrice=0;
+async function getPrice(){
+let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+let d=await r.json();currentPrice=parseFloat(d.price);
+document.getElementById('price').innerText=currentPrice.toFixed(2);
+}
+setInterval(getPrice,2000);getPrice();
+function trade(dir){
+let amt=parseFloat(document.getElementById('amount').value);
+if(amt>balance){alert('Not enough balance');return;}
+let entry=currentPrice;
+document.getElementById('status').innerText='Trade Open: '+dir+' at '+entry.toFixed(2)+' - Wait 30 sec';
+let t=30;
+let iv=setInterval(()=>{
+document.getElementById('timer').innerText=t+' sec left';t--;
+if(t<0){clearInterval(iv);
+let win=(dir=='UP' && currentPrice>entry)||(dir=='DOWN' && currentPrice<entry);
+if(win){let p=amt*0.8;balance+=p;document.getElementById('status').innerText='YOU WIN +$'+p.toFixed(2);}
+else{balance-=amt;document.getElementById('status').innerText='YOU LOSE -$'+amt;}
+document.getElementById('bal').innerText=balance.toFixed(2);
+document.getElementById('timer').innerText='';}
+},1000);}
+</script>
+</body>
+</html>
